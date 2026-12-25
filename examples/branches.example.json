@@ -1,0 +1,48 @@
+{
+  "_note": "One complete setup per language for synth.py --branches and serve.py. Paths are relative to the GPT-SoVITS folder. prompt_text must be exactly what the reference clip says. Keep the reference's language label (prompt_lang) even when the target language differs.",
+  "ja": {
+    "gpt": "GPT_weights_v2Pro/myvoice-e15.ckpt",
+    "sovits": "SoVITS_weights_v2Pro/myvoice_e12_s360.pth",
+    "request": {
+      "text_lang": "ja",
+      "ref_audio_path": "voice/raw/myvoice_46.wav",
+      "aux_ref_audio_paths": ["voice/raw/myvoice_35.wav", "voice/raw/myvoice_18.wav"],
+      "prompt_text": "<what clip 46 says>",
+      "prompt_lang": "ja",
+      "top_k": 15, "top_p": 1, "temperature": 1, "repetition_penalty": 1.35,
+      "text_split_method": "cut5", "fragment_interval": 0.3,
+      "batch_size": 1, "split_bucket": true, "parallel_infer": true, "speed_factor": 1.0, "seed": 7
+    }
+  },
+  "en": {
+    "gpt": "GPT_weights_v2Pro/myvoice-e15.ckpt",
+    "sovits": "SoVITS_weights_v2Pro/myvoice_e12_s360.pth",
+    "en_abbreviations": true,
+    "en_destress": false,
+    "request": {
+      "text_lang": "en",
+      "ref_audio_path": "voice/raw/myvoice_18.wav",
+      "aux_ref_audio_paths": ["voice/raw/myvoice_46.wav", "voice/raw/myvoice_35.wav"],
+      "prompt_text": "<what clip 18 says>",
+      "prompt_lang": "ja",
+      "top_k": 15, "top_p": 1, "temperature": 1, "repetition_penalty": 1.35,
+      "text_split_method": "sent", "fragment_interval": 0.3,
+      "batch_size": 1, "split_bucket": true, "parallel_infer": true, "speed_factor": 1.0, "seed": 7
+    }
+  },
+  "zh": {
+    "gpt": "GPT_weights_v2Pro/myvoice-e15.ckpt",
+    "sovits": "SoVITS_weights_v2Pro/myvoice_e12_s360.pth",
+    "zh_fixes": {"split_words": ["银行行长"], "add_words": ["行长"]},
+    "request": {
+      "text_lang": "all_zh",
+      "ref_audio_path": "voice/raw/myvoice_46.wav",
+      "aux_ref_audio_paths": ["voice/raw/myvoice_35.wav", "voice/raw/myvoice_18.wav"],
+      "prompt_text": "<what clip 46 says>",
+      "prompt_lang": "ja",
+      "top_k": 15, "top_p": 1, "temperature": 1, "repetition_penalty": 1.35,
+      "text_split_method": "sent", "fragment_interval": 0.3,
+      "batch_size": 1, "split_bucket": true, "parallel_infer": true, "speed_factor": 1.0, "seed": 7
+    }
+  }
+}

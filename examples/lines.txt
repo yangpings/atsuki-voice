@@ -1,0 +1,7 @@
+# lang|text, one line each. Lines starting with # are skipped.
+ja|おかえり。今日は三時に歯医者の予約があるよ。忘れないでね。
+ja|ねえ、また夜更かししてるの?ちゃんと寝ないと、怒るからね。
+ja|その7をハートの8に置いて。ほら、簡単でしょ?
+en|Welcome back. You have a dentist appointment at three. Don't forget, okay?
+en|You're still up? Go to sleep, or I'll be mad at you.
+en|Line twelve breaks if no days are done. Check for an empty list first.

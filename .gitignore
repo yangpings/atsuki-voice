@@ -1,0 +1,21 @@
+# Never publish a voice: no clips, no samples, no weights, no transcripts of the clips.
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+*.zip
+*.pth
+*.ckpt
+*.pt
+*.safetensors
+*.list
+voice/
+samples*/
+logs/
+whisper-models/
+
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
