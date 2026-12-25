@@ -25,6 +25,16 @@ text ──► phonemes ──► [ GPT ] ──► sound tokens ──► [ SoV
 
 Neither model is trained from scratch. Both start from GPT-SoVITS's pretrained base models, which already know how to speak, and are fine-tuned on one speaker's clips.
 
+Each language then gets its own setup, routed by the language of the text. All three share the same two model files:
+
+```
+text + its language ──► Japanese: the locked setup, exactly as trained
+                    ──► English:  its own reference clip, split and text fixes
+                    ──► Mandarin: its own split and pronunciation fixes
+```
+
+[docs/architecture.md](docs/architecture.md) goes through what the code actually does in training and in speaking: what's frozen, the real learning rates, how the reference clips combine, and where pauses come from.
+
 ## The run
 
 | Setting | Value |
@@ -96,19 +106,20 @@ $py = "$env:GPT_SOVITS_ROOT\.venv\Scripts\python.exe"
 
 ## Other languages
 
-A voice trained only on Japanese can still speak English and Mandarin, because the pretrained models know those languages. Give each language its own setup, and keep the reference clip's transcript and language label in Japanese even when the target text isn't.
+A voice trained only on Japanese can still speak English and Mandarin, because the pretrained models know those languages. [docs/languages.md](docs/languages.md) shows how both were improved without touching Japanese and without retraining. The steps were: lock Japanese with a regression check, measure each language, change one thing at a time, and decide by blind listening. In short:
 
-`synth.py --branches <file> --branch <name>` reads one complete setup per language: checkpoints, reference, split, pause, sampling and text fixes. That way tuning English can't change Japanese. Pass `--split` and `--pause` directly to change only those.
+- **Splitting caused the pauses.** By default GPT-SoVITS cuts at every comma (`cut5`), makes each piece on its own and adds 0.3 s after it. The `sent` split cuts only at sentence ends and glues short tails like "okay?" to the sentence before.
+- **The reference clip shaped English stress.** A different reference made her statements fall at the end, and it won blind listening.
+- **Text fixes, per language.** English got clock times ("7:45" had become "seven forty-five a.m."), "a.m." and "p.m.", and "Dr.". Mandarin got a word split for 银行行长, which had a wrong neutral tone.
+- **No retraining helped.** The pretrained GPT was worse at English than the Japanese fine-tune, and there were no English or Mandarin recordings of the speaker to train on.
 
-**Splitting matters most.** By default GPT-SoVITS cuts the text at every comma and full stop (`cut5`), makes each piece on its own, and adds 0.3 s of silence after each one. In English that gives a pause of about 0.55 s at every comma, and a tail like "okay?" gets spoken as a sentence of its own. The `sent` split cuts only at sentence ends and attaches very short tails to the sentence before.
+On unseen test lines, English Whisper errors fell from 6.5% to 3.8% and the average pause from 0.59 s to 0.36 s, while Japanese stayed token for token the same.
 
-`examples/branches.example.json` shows the setup used here: Japanese as trained, English with its own reference clip and the sentence split, and Mandarin with the sentence split and a word fix.
+`synth.py --branches <file> --branch <name>` reads one complete setup per language, so tuning English can't change Japanese. `examples/branches.example.json` holds the setups that came out of this. Pass `--split` and `--pause` directly to change only those.
 
-**In an app.** `scripts/serve.py` keeps the model loaded and speaks requests in that branch file, one JSON line in and one out, so an app can start it once and send it each sentence. Atsuki uses it this way: its three `CLONE_VOICE_*` settings point at GPT-SoVITS, the branch file and `serve.py`, and Kokoro reads the message whenever the worker isn't running.
+**In an app.** `scripts/serve.py` keeps the model loaded and speaks requests through the branch file, one JSON line in and one out, so an app can start it once and send it each sentence. Atsuki uses it this way: its three `CLONE_VOICE_*` settings point at GPT-SoVITS, the branch file and `serve.py`, and Kokoro reads the message whenever the worker isn't running.
 
-`scripts/frontends.py` holds optional text fixes that apply only inside their own branch:
-- **English.** Unstressed short function words such as "at" and "you", which CMUdict stresses, and abbreviations such as "Dr.".
-- **Mandarin.** Word splits that stop a tone error: 银行行长 had its second 行 read with a neutral tone.
+`scripts/frontends.py` holds the text fixes. Each one applies only inside its own branch, so Japanese, whose English words also go through the English cleaner, is never affected. There's also an option to unstress short words such as "at" and "you". It lost in blind listening, so it's off.
 
 ## Getting closer
 
