@@ -50,13 +50,16 @@ def main() -> None:
         def save_configs(self, configs_path=None):  # don't rewrite GPT-SoVITS's tts_infer.yaml
             pass
 
+    import torch
+
+    gpu = torch.cuda.is_available()  # no NVIDIA card: the processor, slowly, in full precision
     first = next(iter(branches.values()))
     tts = TTS(
         NoSaveConfig(
             {
                 "custom": {
-                    "device": "cuda",
-                    "is_half": True,
+                    "device": "cuda" if gpu else "cpu",
+                    "is_half": gpu,
                     "version": VERSION,
                     "t2s_weights_path": first["gpt"],
                     "vits_weights_path": first["sovits"],
